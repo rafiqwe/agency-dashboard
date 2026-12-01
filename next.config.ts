@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  async redirects() {
+    return [{ source: "/", destination: "/dashboard", permanent: false }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
@@ -18,3 +21,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
