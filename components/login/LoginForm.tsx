@@ -145,6 +145,12 @@ const LoginForm = () => {
         >
           {loading ? "Signing in..." : "Get Enter"}
         </button>
+        <p className="text-xs text-gray-500 text-center">
+          Don&apos;t have an account?{" "}
+          <Link href="/signup" className="font-medium text-black hover:underline">
+            Sign up
+          </Link>
+        </p>
       </form>
     </div>
   );

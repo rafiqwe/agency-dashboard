@@ -8,6 +8,7 @@ import { useSignUp } from "@clerk/nextjs";
 import { BiLock, BiUser, BiKey, BiAt, BiPhone } from "react-icons/bi";
 import { BsMailbox } from "react-icons/bs";
 import { CgUserAdd } from "react-icons/cg";
+import axios from "axios";
 
 type Step = "form" | "verify-email" | "missing-fields";
 
@@ -34,13 +35,15 @@ const SignUpForm = () => {
 
   const finalizeSignUp = async () => {
     const { error: finalizeError } = await signUp.finalize({
-      navigate: ({ session, decorateUrl }) => {
+      navigate: async ({ session, decorateUrl }) => {
         if (session?.currentTask) {
           setError(
             `Additional account task required: ${session.currentTask.key}`
           );
           return;
         }
+
+        await axios.get("/api/v1/auth");
 
         const targetUrl = decorateUrl("/dashboard");
         if (targetUrl.startsWith("http")) {
