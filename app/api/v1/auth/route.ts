@@ -42,23 +42,40 @@ export async function GET() {
     const isVerified =
       primaryEmailObj?.verification?.status === "verified";
 
-    const dbUser = await prisma.user.upsert({
+    const name =
+      [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+      user.username ||
+      email;
+
+    const existingUser = await prisma.user.findFirst({
       where: {
-        clerkId: userId,
-      },
-      update: {},
-      create: {
-        clerkId: userId,
-        name:
-          [user.firstName, user.lastName].filter(Boolean).join(" ") ||
-          user.username ||
-          email,
-        email,
-        username: user.username ?? userId,
-        isVerified,
-        emailVerified: isVerified ? new Date() : null,
+        OR: [{ clerkId: userId }, { email }],
       },
     });
+
+    const dbUser = existingUser
+      ? await prisma.user.update({
+          where: { id: existingUser.id },
+          data: {
+            clerkId: userId,
+            name,
+            email,
+            isVerified,
+            emailVerified: isVerified
+              ? (existingUser.emailVerified ?? new Date())
+              : null,
+          },
+        })
+      : await prisma.user.create({
+          data: {
+            clerkId: userId,
+            name,
+            email,
+            username: user.username ?? userId,
+            isVerified,
+            emailVerified: isVerified ? new Date() : null,
+          },
+        });
 
     return NextResponse.json({ dbUser }, { status: 200 });
   } catch (error) {
