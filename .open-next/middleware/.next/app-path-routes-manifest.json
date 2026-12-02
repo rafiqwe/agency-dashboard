@@ -1,0 +1,11 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/v1/auth/route": "/api/v1/auth",
+  "/api/v1/contact/route": "/api/v1/contact",
+  "/api/v1/subscribe/route": "/api/v1/subscribe",
+  "/dashboard/contacts/page": "/dashboard/contacts",
+  "/dashboard/page": "/dashboard",
+  "/dashboard/subscribers/page": "/dashboard/subscribers",
+  "/login/page": "/login"
+}
