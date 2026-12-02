@@ -1,5 +1,6 @@
 
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
@@ -61,6 +62,7 @@ export async function GET() {
 
     return NextResponse.json({ dbUser }, { status: 200 });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Auth route error:", error);
 
     return NextResponse.json(
