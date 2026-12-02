@@ -20,10 +20,10 @@ async function SignUpGate() {
 const Page = () => {
   return (
     <main>
-      {/* <Suspense fallback={null}>
+      <Suspense fallback={null}>
         <SignUpGate />
-      </Suspense> */}
-      <div className="min-h-screen w-full flex flex-col items-center justify-center gap-4 bg-white px-4 py-8 text-black">
+      </Suspense>
+      {/* <div className="min-h-screen w-full flex flex-col items-center justify-center gap-4 bg-white px-4 py-8 text-black">
         <h1 className="text-4xl capitalize font-semibold mb-2">
           Fuck You bitch
         </h1>
@@ -33,7 +33,7 @@ const Page = () => {
         >
           Get lose
         </Link>
-      </div>
+      </div> */}
     </main>
   );
 };
