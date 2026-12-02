@@ -24,60 +24,11 @@ export interface ContactSubmission {
   onTermAgree: boolean;
 }
 
-const DEFAULT_SUBMISSIONS: ContactSubmission[] = [
-  {
-    id: "1",
-    status: "Processing",
-    fullName: "John Doe",
-    email: "john@acmecorp.com",
-    companyName: "Acme Corp",
-    phone: "+880170 000 0000",
-    budget: "Under 25,000 Tk",
-    servicesNeeded: ["Web Development", "UI/UX Design"],
-    projectDetails: "Redesigning our agency website with a modern dashboard.",
-  },
-  {
-    id: "2",
-    status: "Processing",
-    fullName: "Sarah Ahmed",
-    email: "sarah@novalabs.io",
-    companyName: "Nova Labs",
-    phone: "+880171 234 5678",
-    budget: "50,000 Tk",
-    servicesNeeded: ["Web Development", "MVP Development"],
-    projectDetails: "Building an MVP SaaS platform for client onboarding.",
-  },
-  {
-    id: "3",
-    status: "Completed",
-    fullName: "Rafiq Hasan",
-    email: "rafiq@vertexstudio.co",
-    companyName: "Vertex Studio",
-    phone: "+880181 987 6543",
-    budget: "120,000 Tk",
-    servicesNeeded: ["Web Development", "MVP Development", "App Development"],
-    projectDetails: "Full-stack web and mobile app for booking management.",
-  },
-  {
-    id: "4",
-    status: "Processing",
-    fullName: "Nadia Karim",
-    email: "nadia@oriontech.net",
-    companyName: "Orion Tech",
-    phone: "+880191 456 7890",
-    budget: "75,000 Tk",
-    servicesNeeded: ["Web Development", "MVP Development"],
-    projectDetails: "E-commerce storefront with custom analytics integration.",
-  },
-];
-
 interface ContactsTableProps {
-  submissions?: ContactSubmission[];
+  submissions: ContactSubmission[];
 }
 
-const ContactsTable = ({
-  submissions = DEFAULT_SUBMISSIONS,
-}: ContactsTableProps) => {
+const ContactsTable = ({ submissions }: ContactsTableProps) => {
   return (
     <>
       {/* Mobile Card View */}
