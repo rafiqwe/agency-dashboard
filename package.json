@@ -2,9 +2,12 @@
   "name": "agency-dashboard",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
+   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:worker": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma skills sync || exit 0"
@@ -14,6 +17,7 @@
     "@neon/config": "^1.14.8",
     "@neon/env": "^2.1.11",
     "@neondatabase/serverless": "^1.2.1",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@tanstack/react-query": "^5.108.4",
@@ -34,7 +38,8 @@
     "eslint-config-next": "16.4.6",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.170.0"
   },
   "packageManager": "bun@1.3.14",
   "ignoreScripts": [
