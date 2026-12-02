@@ -5,27 +5,27 @@ import { auth } from "@clerk/nextjs/server";
 
 export async function GET() {
   try {
-    // const { userId } = await auth();
+    const { userId } = await auth();
 
-    // if (!userId)
-    //   return NextResponse.json(
-    //     {
-    //       message: "Unauthorize",
-    //     },
-    //     { status: 401 },
-    //   );
+    if (!userId)
+      return NextResponse.json(
+        {
+          message: "Unauthorize",
+        },
+        { status: 401 },
+      );
 
-    // const dbUser = await prisma.user.findUnique({
-    //   where: { clerkId: userId },
-    // });
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
 
-    // if (!dbUser)
-    //   return NextResponse.json(
-    //     {
-    //       message: "User not Found",
-    //     },
-    //     { status: 404 },
-    //   );
+    if (!dbUser)
+      return NextResponse.json(
+        {
+          message: "User not Found",
+        },
+        { status: 404 },
+      );
 
     const subscribers = await prisma.subscriber.findMany();
 
@@ -94,25 +94,25 @@ export async function DELETE(request: NextRequest) {
     const { userId } = await auth();
     const subscribeId = request.nextUrl.searchParams.get("subscribeId");
 
-    // if (!userId)
-    //   return NextResponse.json(
-    //     {
-    //       message: "Unauthorize",
-    //     },
-    //     { status: 401 },
-    //   );
+    if (!userId)
+      return NextResponse.json(
+        {
+          message: "Unauthorize",
+        },
+        { status: 401 },
+      );
 
-    // const dbUser = await prisma.user.findUnique({
-    //   where: { clerkId: userId },
-    // });
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
 
-    // if (!dbUser)
-    //   return NextResponse.json(
-    //     {
-    //       message: "User not Found",
-    //     },
-    //     { status: 404 },
-    //   );
+    if (!dbUser)
+      return NextResponse.json(
+        {
+          message: "User not Found",
+        },
+        { status: 404 },
+      );
 
     if (!subscribeId)
       return NextResponse.json(
