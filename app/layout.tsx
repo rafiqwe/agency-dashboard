@@ -21,9 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Rarnode Dashboard",
   description: "Agency management dashboard",
-  icons: {
-    icon: "/images/rarnode-logo.webp",
-  },
+ 
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
