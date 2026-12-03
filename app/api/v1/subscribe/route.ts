@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { allowedOrigins, json } from "../contact/route";
+import { allowedOrigins, json, OPTIONS } from "@/lib/cors";
+
 import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
+
+export { OPTIONS };
 
 export async function GET() {
   try {
