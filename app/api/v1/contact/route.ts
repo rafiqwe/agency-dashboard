@@ -20,8 +20,8 @@ export function getCorsHeaders(request: NextRequest): Record<string, string> {
     headers["Access-Control-Allow-Origin"] = "*";
   } else if (origin && allowedOrigins.includes(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
-  }
-
+  }  
+  
   return headers;
 }
 
