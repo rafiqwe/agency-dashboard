@@ -20,8 +20,8 @@ export function getCorsHeaders(request: NextRequest): Record<string, string> {
     headers["Access-Control-Allow-Origin"] = "*";
   } else if (origin && allowedOrigins.includes(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
-  }  
-  
+  }
+
   return headers;
 }
 
@@ -142,5 +142,62 @@ export async function POST(request: NextRequest) {
     console.error("Error from creating contact:", error);
 
     return json(request, { message: "Internal server error" }, 500);
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const { userId } = await auth();
+    const data = await request.json();
+
+    if (!userId)
+      return NextResponse.json(
+        {
+          message: "Unauthorized",
+        },
+        { status: 401 },
+      );
+
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
+
+    if (!dbUser)
+      return NextResponse.json(
+        {
+          message: "User not Found",
+        },
+        { status: 404 },
+      );
+
+    const isContactExits = await prisma.contact.findUnique({
+      where: {
+        id: data.id,
+      },
+    });
+
+    if (!isContactExits) {
+      return NextResponse.json(
+        { message: "Contact Details not found" },
+        { status: 404 },
+      );
+    }
+
+    await prisma.contact.update({
+      where: {
+        id: data.id,
+      },
+      data: {
+        status: data.status,
+      },
+    });
+
+    return NextResponse.json({ status: 204 });
+  } catch (error) {
+    console.log("Error from Change status", error);
+    return NextResponse.json(
+      { message: "Internal server error" },
+      { status: 500 },
+    );
   }
 }
