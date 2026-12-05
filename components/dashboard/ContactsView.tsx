@@ -25,21 +25,12 @@ const SERVICES: ServiceType[] = [
 ];
 
 const ContactsView = () => {
-  const { contacts: fetchedContacts, isLoading: fetchingContacts } =
-    useContact();
-  const [statusOverrides, setStatusOverrides] = useState<
-    Record<string, ContactStatus>
-  >({});
-
-  const contacts = useMemo<ContactDetail[]>(
-    () =>
-      fetchedContacts.map((item) =>
-        statusOverrides[item.id]
-          ? { ...item, status: statusOverrides[item.id] }
-          : item,
-      ),
-    [fetchedContacts, statusOverrides],
-  );
+  const {
+    contacts,
+    isLoading: fetchingContacts,
+    updateContactStatus,
+    updatingContactId,
+  } = useContact();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ContactStatus>(
     "All",
@@ -79,13 +70,16 @@ const ContactsView = () => {
     return { total: contacts.length, processing, completed };
   }, [contacts]);
 
-  const toggleStatus = (id: string) => {
+  const toggleStatus = async (id: string) => {
     const current = contacts.find((item) => item.id === id);
     if (!current) return;
-    setStatusOverrides((prev) => ({
-      ...prev,
-      [id]: current.status === "Processing" ? "Completed" : "Processing",
-    }));
+    const nextStatus: ContactStatus =
+      current.status === "Processing" ? "Completed" : "Processing";
+    try {
+      await updateContactStatus({ id, status: nextStatus });
+    } catch (err) {
+      console.error("Failed to update contact status:", err);
+    }
   };
 
   const handleCopy = (value: string, key: string) => {
@@ -140,6 +134,7 @@ const ContactsView = () => {
           setSelectedId={setSelectedId}
           selectedContact={selectedContact}
           toggleStatus={toggleStatus}
+          isUpdatingStatus={updatingContactId === selectedContact.id}
           copiedField={copiedField}
           handleCopy={handleCopy}
         />
