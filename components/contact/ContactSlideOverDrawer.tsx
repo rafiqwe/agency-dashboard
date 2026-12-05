@@ -17,7 +17,8 @@ import type { ContactSubmission } from "../dashboard/ContactsTable";
 interface ContactSlideOverDrawerProps {
   setSelectedId: (id: string | null) => void;
   selectedContact: ContactSubmission;
-  toggleStatus: (id: string) => void;
+  toggleStatus: (id: string) => void | Promise<void>;
+  isUpdatingStatus?: boolean;
   copiedField: string | null;
   handleCopy: (value: string, key: string) => void;
 }
@@ -26,6 +27,7 @@ const ContactSlideOverDrawer = ({
   setSelectedId,
   selectedContact,
   toggleStatus,
+  isUpdatingStatus = false,
   copiedField,
   handleCopy,
 }: ContactSlideOverDrawerProps) => {
@@ -87,12 +89,15 @@ const ContactSlideOverDrawer = ({
               </div>
               <button
                 type="button"
+                disabled={isUpdatingStatus}
                 onClick={() => toggleStatus(selectedContact.id)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0F172A] text-white hover:bg-[#1E293B] transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0F172A] text-white hover:bg-[#1E293B] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
-                {selectedContact.status === "Processing"
-                  ? "Mark as Completed"
-                  : "Reopen as Processing"}
+                {isUpdatingStatus
+                  ? "Updating..."
+                  : selectedContact.status === "Processing"
+                    ? "Mark as Completed"
+                    : "Reopen as Processing"}
               </button>
             </div>
 
