@@ -163,10 +163,11 @@ export async function DELETE(request: NextRequest) {
   }
 }
 
+const ALLOWED_SUBSCRIBER_STATUSES = ["Active", "Unsubscribed"] as const;
+
 export async function PUT(request: NextRequest) {
   try {
     const { userId } = await auth();
-    const data = await request.json();
 
     if (!userId)
       return NextResponse.json(
@@ -188,29 +189,55 @@ export async function PUT(request: NextRequest) {
         { status: 404 },
       );
 
-    const isContactExits = await prisma.contact.findUnique({
+    let data: { id?: string; status?: string };
+    try {
+      data = await request.json();
+    } catch {
+      return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const { id, status } = data ?? {};
+
+    if (
+      !id ||
+      typeof id !== "string" ||
+      !status ||
+      !ALLOWED_SUBSCRIBER_STATUSES.includes(
+        status as (typeof ALLOWED_SUBSCRIBER_STATUSES)[number],
+      )
+    ) {
+      return NextResponse.json(
+        { message: "Valid subscriber id and status are required" },
+        { status: 400 },
+      );
+    }
+
+    const existingSubscriber = await prisma.subscriber.findUnique({
       where: {
-        id: data.id,
+        id,
       },
     });
 
-    if (!isContactExits) {
+    if (!existingSubscriber) {
       return NextResponse.json(
-        { message: "Contact Details not found" },
+        { message: "Subscriber not found" },
         { status: 404 },
       );
     }
 
-    await prisma.subscriber.update({
+    const updatedSubscriber = await prisma.subscriber.update({
       where: {
-        id: data.id,
+        id,
       },
       data: {
-        status: data.status,
+        status,
       },
     });
 
-    return NextResponse.json({ status: 204 });
+    return NextResponse.json(
+      { message: "Subscriber status updated", data: updatedSubscriber },
+      { status: 200 },
+    );
   } catch (error) {
     console.log("Error from Change status", error);
     return NextResponse.json(

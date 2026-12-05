@@ -145,10 +145,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
+const ALLOWED_CONTACT_STATUSES = ["Processing", "Completed"] as const;
+
 export async function PUT(request: NextRequest) {
   try {
     const { userId } = await auth();
-    const data = await request.json();
 
     if (!userId)
       return NextResponse.json(
@@ -170,9 +171,32 @@ export async function PUT(request: NextRequest) {
         { status: 404 },
       );
 
+    let data: { id?: string; status?: string };
+    try {
+      data = await request.json();
+    } catch {
+      return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const { id, status } = data ?? {};
+
+    if (
+      !id ||
+      typeof id !== "string" ||
+      !status ||
+      !ALLOWED_CONTACT_STATUSES.includes(
+        status as (typeof ALLOWED_CONTACT_STATUSES)[number],
+      )
+    ) {
+      return NextResponse.json(
+        { message: "Valid contact id and status are required" },
+        { status: 400 },
+      );
+    }
+
     const isContactExits = await prisma.contact.findUnique({
       where: {
-        id: data.id,
+        id,
       },
     });
 
@@ -183,16 +207,19 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    await prisma.contact.update({
+    const updatedContact = await prisma.contact.update({
       where: {
-        id: data.id,
+        id,
       },
       data: {
-        status: data.status,
+        status,
       },
     });
 
-    return NextResponse.json({ status: 204 });
+    return NextResponse.json(
+      { message: "Contact status updated", data: updatedContact },
+      { status: 200 },
+    );
   } catch (error) {
     console.log("Error from Change status", error);
     return NextResponse.json(
