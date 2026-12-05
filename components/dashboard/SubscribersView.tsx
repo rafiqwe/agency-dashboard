@@ -37,24 +37,13 @@ const SOURCES: SubscriberSource[] = [
 
 const SubscribersView = () => {
   const {
-    subscribers: fetchedSubscribers,
+    subscribers,
     isLoading,
     deleteSubscriber,
     isDeleting,
+    updateSubscriberStatus,
+    updatingSubscriberId,
   } = useSubscribers();
-  const [statusOverrides, setStatusOverrides] = useState<
-    Record<string, SubscriberStatus>
-  >({});
-
-  const subscribers = useMemo(
-    () =>
-      fetchedSubscribers.map((item) =>
-        statusOverrides[item.id]
-          ? { ...item, status: statusOverrides[item.id] }
-          : item,
-      ),
-    [fetchedSubscribers, statusOverrides],
-  );
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | SubscriberStatus>(
     "All"
@@ -88,13 +77,16 @@ const SubscribersView = () => {
     return { total: subscribers.length, active, unsubscribed };
   }, [subscribers]);
 
-  const toggleStatus = (id: string) => {
+  const toggleStatus = async (id: string) => {
     const current = subscribers.find((item) => item.id === id);
     if (!current) return;
-    setStatusOverrides((prev) => ({
-      ...prev,
-      [id]: current.status === "Active" ? "Unsubscribed" : "Active",
-    }));
+    const nextStatus: SubscriberStatus =
+      current.status === "Active" ? "Unsubscribed" : "Active";
+    try {
+      await updateSubscriberStatus({ id, status: nextStatus });
+    } catch (err) {
+      console.error("Failed to update subscriber status:", err);
+    }
   };
 
   const removeSubscriber = async (id: string) => {
@@ -322,10 +314,15 @@ const SubscribersView = () => {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    disabled={updatingSubscriberId === item.id}
                     onClick={() => toggleStatus(item.id)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#0F172A] bg-[#F5F5F5] hover:bg-[#EAEAEA] border border-[#EBEBEB] transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#0F172A] bg-[#F5F5F5] hover:bg-[#EAEAEA] border border-[#EBEBEB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
-                    {item.status === "Active" ? "Unsubscribe" : "Resubscribe"}
+                    {updatingSubscriberId === item.id
+                      ? "Updating..."
+                      : item.status === "Active"
+                        ? "Unsubscribe"
+                        : "Resubscribe"}
                   </button>
                   <button
                     type="button"
@@ -443,12 +440,15 @@ const SubscribersView = () => {
                     <div className="inline-flex items-center gap-2">
                       <button
                         type="button"
+                        disabled={updatingSubscriberId === item.id}
                         onClick={() => toggleStatus(item.id)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#0F172A] bg-[#F5F5F5] hover:bg-[#EAEAEA] border border-[#EBEBEB] transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#0F172A] bg-[#F5F5F5] hover:bg-[#EAEAEA] border border-[#EBEBEB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       >
-                        {item.status === "Active"
-                          ? "Unsubscribe"
-                          : "Resubscribe"}
+                        {updatingSubscriberId === item.id
+                          ? "Updating..."
+                          : item.status === "Active"
+                            ? "Unsubscribe"
+                            : "Resubscribe"}
                       </button>
                       <button
                         type="button"
