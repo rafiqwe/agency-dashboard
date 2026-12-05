@@ -5,7 +5,7 @@ import type {
   ContactSubmission,
   ServiceType,
 } from "@/components/dashboard/ContactsTable";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 
 interface ApiContact {
@@ -43,12 +43,43 @@ const fetchContact = async (): Promise<ContactSubmission[]> => {
 
 const EMPTY: ContactSubmission[] = [];
 
+const CONTACT_QUERY_KEY = ["contact:fetch"] as const;
+
 export function useContact() {
+  const queryClient = useQueryClient();
+
   const { data, isLoading, error, isError, refetch } = useQuery({
-    queryKey: ["contact:fetch"],
+    queryKey: CONTACT_QUERY_KEY,
     queryFn: fetchContact,
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async (payload: { id: string; status: ContactStatus }) => {
+      const { data: res } = await axios.put("/api/v1/contact", payload);
+      return res;
+    },
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: CONTACT_QUERY_KEY });
+      const previous =
+        queryClient.getQueryData<ContactSubmission[]>(CONTACT_QUERY_KEY);
+      queryClient.setQueryData<ContactSubmission[]>(
+        CONTACT_QUERY_KEY,
+        (old) =>
+          old?.map((item) => (item.id === id ? { ...item, status } : item)) ??
+          [],
+      );
+      return { previous };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(CONTACT_QUERY_KEY, context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: CONTACT_QUERY_KEY });
+    },
   });
 
   return {
@@ -57,6 +88,11 @@ export function useContact() {
     isError,
     error,
     refetch,
+    updateContactStatus: updateStatusMutation.mutateAsync,
+    isUpdatingStatus: updateStatusMutation.isPending,
+    updatingContactId: updateStatusMutation.isPending
+      ? (updateStatusMutation.variables?.id ?? null)
+      : null,
   };
 }
 
