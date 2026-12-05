@@ -44,11 +44,13 @@ const fetchSubscribers = async (): Promise<Subscriber[]> => {
   }));
 };
 
+const SUBSCRIBERS_QUERY_KEY = ["subscribers:fetch"] as const;
+
 export function useSubscribers() {
   const queryClient = useQueryClient();
 
   const { data, isLoading, error, isError, refetch } = useQuery({
-    queryKey: ["subscribers:fetch"],
+    queryKey: SUBSCRIBERS_QUERY_KEY,
     queryFn: fetchSubscribers,
     staleTime: 1000 * 60 * 3,
     refetchOnWindowFocus: false,
@@ -62,7 +64,7 @@ export function useSubscribers() {
       return res;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["subscribers:fetch"] });
+      queryClient.invalidateQueries({ queryKey: SUBSCRIBERS_QUERY_KEY });
     },
   });
 
@@ -72,7 +74,35 @@ export function useSubscribers() {
       return res;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["subscribers:fetch"] });
+      queryClient.invalidateQueries({ queryKey: SUBSCRIBERS_QUERY_KEY });
+    },
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async (payload: { id: string; status: SubscriberStatus }) => {
+      const { data: res } = await axios.put("/api/v1/subscribe", payload);
+      return res;
+    },
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: SUBSCRIBERS_QUERY_KEY });
+      const previous = queryClient.getQueryData<Subscriber[]>(
+        SUBSCRIBERS_QUERY_KEY,
+      );
+      queryClient.setQueryData<Subscriber[]>(
+        SUBSCRIBERS_QUERY_KEY,
+        (old) =>
+          old?.map((item) => (item.id === id ? { ...item, status } : item)) ??
+          [],
+      );
+      return { previous };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(SUBSCRIBERS_QUERY_KEY, context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: SUBSCRIBERS_QUERY_KEY });
     },
   });
 
@@ -86,6 +116,11 @@ export function useSubscribers() {
     isDeleting: deleteMutation.isPending,
     createSubscriber: createMutation.mutateAsync,
     isCreating: createMutation.isPending,
+    updateSubscriberStatus: updateStatusMutation.mutateAsync,
+    isUpdatingStatus: updateStatusMutation.isPending,
+    updatingSubscriberId: updateStatusMutation.isPending
+      ? (updateStatusMutation.variables?.id ?? null)
+      : null,
   };
 }
 
